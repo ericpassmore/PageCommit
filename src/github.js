@@ -26,7 +26,7 @@ export function bytesBase64(bytes) {
 
 export class GitHub {
   #token;
-  constructor(token, fetcher = fetch) {
+  constructor(token, fetcher = (...args) => globalThis.fetch(...args)) {
     if (!token.trim()) throw new Error('Enter a GitHub personal access token.');
     this.#token = token.trim();
     this.fetcher = fetcher;

@@ -78,3 +78,10 @@ test('site root path resolution',()=>{
   assert.equal(resolvePath('../../secret','docs/sub/page.html','docs'),null);
   assert.equal(resolvePath('https://evil.example/a.png','docs/index.html','docs'),null);
 });
+test('default fetch preserves the global receiver used by browser fetch', async()=>{
+  const saved=globalThis.fetch;
+  try {
+    globalThis.fetch=function(_url){assert.equal(this,globalThis);return Promise.resolve(new Response('{"default_branch":"main"}'));};
+    assert.deepEqual(await new GitHub('token').info('owner/repo'),{default_branch:'main'});
+  } finally { globalThis.fetch=saved; }
+});

@@ -60,3 +60,17 @@ Happy Musik was used as a real static-site fixture. Its [isolated smoke-test bra
 This is an initial preview, not a full browser runtime, framework editor, or general-purpose website builder. HTML elements without explicit source locations, JavaScript-driven pages, templating/build systems, external assets and some CSS imports are not fully supported. Visual CSS changes are inline declarations; use source mode for shared CSS rules. No PR workflow, automatic merges, deployment status, or automatic conflict resolution yet.
 
 Apache-2.0 licensed.
+
+For a browser smoke test using the Happy Musik fixture (GitHub API requests are intercepted with a fake token, so no real writes are made):
+
+```sh
+git clone --branch pagecommit/v0.1.0-smoke-test https://github.com/ericpassmore/happymusik.git ../happymusik-test
+python -m pip install playwright
+python -m playwright install chromium
+npm run build
+npm run preview -- --port 4181
+# In a second terminal:
+python tests/ui-smoke.py
+```
+
+Use `HAPPYMUSIK_FIXTURE`, `PAGECOMMIT_URL` and `CHROMIUM_PATH` to override the defaults.
