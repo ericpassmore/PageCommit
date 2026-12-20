@@ -7,15 +7,58 @@
     "dev": "vite",
     "build": "vite build",
     "test": "node --test",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "desktop": "npm run build && electron .",
+    "build:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "build:browser": "npm run build && node scripts/package-browser.mjs",
+    "build:win:cross": "npm run build && electron-builder --win --x64 --dir --publish never && node scripts/package-windows-nsis.mjs"
   },
   "dependencies": {
+    "diff": "^8.0.0",
     "parse5": "^8.0.0",
     "postcss": "^8.5.0",
-    "postcss-value-parser": "^4.2.0",
-    "diff": "^8.0.0"
+    "postcss-value-parser": "^4.2.0"
   },
   "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "vite": "^7.0.0"
+  },
+  "description": "Visual HTML and CSS editor with GitHub as its only backend",
+  "author": "Eric Passmore",
+  "license": "Apache-2.0",
+  "main": "desktop/main.cjs",
+  "build": {
+    "appId": "org.pagecommit.editor",
+    "productName": "PageCommit",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "desktop/**/*",
+      "package.json",
+      "LICENSE"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false,
+      "artifactName": "PageCommit-${version}-windows-x64-setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }
