@@ -1,0 +1,21 @@
+{
+  "name": "pagecommit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "parse5": "^8.0.0",
+    "postcss": "^8.5.0",
+    "postcss-value-parser": "^4.2.0",
+    "diff": "^8.0.0"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}
