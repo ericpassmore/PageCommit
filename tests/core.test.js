@@ -15,8 +15,8 @@ test('attribute edits preserve existing name, spacing, quotes and unrelated mark
 });
 test('style, insertion and deletion are localized',()=>{
   let changed=setStyle(html,h,'color','red');
-  assert.match(changed,/style="color: red"/);
-  assert.equal(info(changed,h).attrs.style,'color: red');
+  assert.match(changed,/style="color:red"/);
+  assert.equal(info(changed,h).attrs.style,'color:red');
   assert.match(insertBlock(html,h,'after','paragraph'),/<\/h1>\r\n<p>New paragraph<\/p>/);
   assert.equal(removeElement(html,h),html.replace('<h1 id=title class="big">Hello &amp; world</h1>',''));
 });
@@ -43,4 +43,38 @@ test('publish fails before writes if branch advanced',async()=>{
   const gh=new GitHub('secret',async()=>{n++;return new Response(JSON.stringify({object:{sha:'newer'}}));});
   await assert.rejects(gh.publish('a/b','main',{commit:'old',tree:'tree',files:new Map()},new Map([['a','b']]),'msg'),/changed/);
   assert.equal(n,1);
+});
+import {duplicateElement,directTextNodes,setTextNode} from '../src/source.js';
+import {buildPreview,resolvePath} from '../src/preview.js';
+test('duplicate the complete div, span and table row with 64 KiB upper bound',()=>{
+  for(const tag of ['div','span','tr']){
+    const block=tag==='tr'?'<tr><td>Row</td></tr>':'<'+tag+'>Text</'+tag+'>';
+    const source=tag==='tr'?'<table>'+block+'</table>':block;
+    assert.equal(duplicateElement(source,source.indexOf(block)),source.replace(block,block+block));
+  }
+  assert.throws(()=>duplicateElement('<div>'+'é'.repeat(32768)+'</div>',0),/64 KiB/);
+  assert.throws(()=>duplicateElement('<p>text</p>',0),/div, span, or tr/);
+});
+test('edit direct text fragments without replacing nested markup',()=>{
+  const source='<p>Hello <em>there</em>!</p>';
+  const parts=directTextNodes(source,0);assert.equal(parts.length,2);
+  assert.equal(setTextNode(source,0,parts[0].index,'Hi '),'<p>Hi <em>there</em>!</p>');
+});
+test('preview rewrites local resources and blocks external and executable content',async()=>{
+  const fetched=[];
+  const {html,warnings,dispose}=await buildPreview({
+    source:'<!doctype html><head><script>fetch("https://evil.example")</script><meta http-equiv="refresh" content="0;url=https://evil.example"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="https://evil.example/style.css"></head><body><img src="local.png" onerror="alert(1)"><iframe src="https://evil.example"></iframe><a href="https://evil.example">Link</a><img src="https://evil.example/track.png"></body>',
+    path:'docs/index.html',root:'docs',readText:async p=>{fetched.push(p);return 'body{background-image:url("local.png")}';},
+    readBytes:async p=>{fetched.push(p);return new Uint8Array([1,2,3]);}
+  });
+  assert(!html.includes('evil.example'));assert(!html.includes('<script'));assert(!html.includes('<iframe'));assert(!html.includes('onerror'));
+  assert(html.includes('blob:'));assert(html.includes('script-src'));
+  assert(fetched.every(p=>p.startsWith('docs/')));assert(warnings.length);
+  await dispose();
+});
+test('site root path resolution',()=>{
+  assert.equal(resolvePath('../images/a.png','docs/sub/page.html','docs'),'docs/images/a.png');
+  assert.equal(resolvePath('/images/a.png','docs/sub/page.html','docs'),'docs/images/a.png');
+  assert.equal(resolvePath('../../secret','docs/sub/page.html','docs'),null);
+  assert.equal(resolvePath('https://evil.example/a.png','docs/index.html','docs'),null);
 });

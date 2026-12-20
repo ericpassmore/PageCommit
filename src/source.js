@@ -85,3 +85,22 @@ export function removeElement(source,offset) {
   if (['html','head','body'].includes(node.tagName) || !info(source,offset).removable) throw new Error('This element cannot be deleted safely in visual mode.');
   return replace(source,node.sourceCodeLocation.startOffset,node.sourceCodeLocation.endOffset,'');
 }
+export function duplicateElement(source,offset,limit=65536) {
+  const node=findElement(source,offset);
+  if(!['div','span','tr'].includes(node.tagName)||!node.sourceCodeLocation.endTag)throw new Error('Select a complete div, span, or tr to duplicate.');
+  const {startOffset,endOffset}=node.sourceCodeLocation;
+  const markup=source.slice(startOffset,endOffset);
+  if(new TextEncoder().encode(markup).length>limit)throw new Error('This element exceeds the 64 KiB duplication limit.');
+  const lineStart=source.lastIndexOf('\n',startOffset-1)+1;
+  const indent=source.slice(lineStart,startOffset);
+  const separator=node.tagName!=='span'&&lineStart>0&&/^\s*$/.test(indent)?(source.includes('\r\n')?'\r\n':'\n')+indent:'';
+  return replace(source,endOffset,endOffset,separator+markup);
+}
+export function directTextNodes(source,offset) {
+  return findElement(source,offset).childNodes.map((n,index)=>({n,index})).filter(({n})=>n.nodeName==='#text' && n.value.trim() && n.sourceCodeLocation).map(({n,index})=>({index,text:n.value}));
+}
+export function setTextNode(source,offset,index,text) {
+  const n=findElement(source,offset).childNodes[index];
+  if(n?.nodeName!=='#text'||!n.sourceCodeLocation)throw new Error('Select a current text fragment.');
+  return replace(source,n.sourceCodeLocation.startOffset,n.sourceCodeLocation.endOffset,escapeText(text));
+}

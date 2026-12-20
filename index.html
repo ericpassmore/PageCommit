@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src https://api.github.com; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'">
+<title>PageCommit</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <div class="brand"><div class="mark" aria-hidden="true">P<span>↗</span></div><div><strong>PageCommit</strong><small>Visual website editor</small></div></div>
+  <div class="project"><span class="branch-symbol">⑂</span><div><strong id="repo-label">Sample website</strong><small id="branch-label">main · local demo</small></div></div>
+  <div class="top-actions"><span id="change-count" class="change-count">No changes</span><button id="export" class="button quiet">Export draft</button><button id="connect" class="button outline">Connect GitHub</button><button id="review" class="button primary" disabled>Review & publish <span>→</span></button></div>
+</header>
+<main class="workspace">
+  <aside class="sidebar">
+    <div class="side-heading"><h2>Repository</h2><button id="refresh" class="icon-button" title="Reload repository" aria-label="Reload repository">↻</button></div>
+    <div id="project-caption" class="caption">Browse website files</div>
+    <label class="search"><span aria-hidden="true">⌕</span><input id="search" placeholder="Find a file…" aria-label="Find a file"></label>
+    <div id="file-list" class="files"></div>
+    <div class="side-footer">
+      <button id="upload-asset" class="button outline full">+ Add image</button>
+      <button id="import" class="button quiet full">Import draft</button>
+      <span id="connection-label" class="connection"><i></i> Demo · no GitHub connection</span>
+    </div>
+  </aside>
+  <section class="editor">
+    <div class="editor-toolbar">
+      <div class="current-file"><span id="file-name">index.html</span><span id="file-state" class="file-state">Unchanged</span></div>
+      <div class="mode-switch" role="group" aria-label="Editing mode"><button id="visual-mode" class="active">Visual</button><button id="source-mode">Source</button></div>
+      <div class="tools"><button class="icon-button" id="undo" aria-label="Undo" title="Undo">↶</button><button class="icon-button" id="redo" aria-label="Redo" title="Redo">↷</button><span class="separator"></span><button class="device active" data-width="100%" aria-label="Desktop" title="Desktop">▣</button><button class="device" data-width="768px" aria-label="Tablet" title="Tablet">▯</button><button class="device" data-width="390px" aria-label="Mobile" title="Mobile">▥</button></div>
+    </div>
+    <div id="preview-notice" class="notice" hidden></div>
+    <div id="canvas" class="canvas">
+      <div id="viewport" class="viewport">
+        <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><span id="preview-path">/index.html</span><span>Preview</span></div>
+        <iframe id="preview" title="Sandboxed website preview" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+        <div id="asset-preview" class="asset-preview" hidden></div>
+      </div>
+    </div>
+    <textarea id="source" spellcheck="false" aria-label="File source" hidden></textarea>
+    <footer class="status-bar"><span id="status" role="status">Select a page element to edit it.</span><span>Changes stay local until published.</span></footer>
+  </section>
+  <aside class="inspector">
+    <div class="side-heading"><h2>Inspector</h2><span class="label">ELEMENT</span></div>
+    <div id="inspector-content"></div>
+  </aside>
+</main>
+</div>
+<dialog id="connection-dialog">
+  <form id="connection-form">
+    <div class="dialog-head"><div><h2>Connect to GitHub</h2><p>Open an existing website repository.</p></div><button type="button" class="icon-button close-dialog" aria-label="Close">×</button></div>
+    <label>Personal access token<input id="token" type="password" autocomplete="off" required placeholder="github_pat_…"></label>
+    <p class="help">Use a fine-grained token with Contents read/write access to the repository. Your token is used only for requests to api.github.com.</p>
+    <label class="remember"><input id="remember" type="checkbox"> Remember token on this device</label><p id="storage-note" class="help">Browser storage is not encrypted; use only on a trusted device.</p><label>Repository<input id="repo" required placeholder="owner/repository" autocomplete="off"></label>
+    <div class="form-row"><label>Branch<input id="branch" placeholder="Default branch"></label><label>Website root<input id="root" placeholder="Optional, e.g. docs"></label></div>
+    <p id="connect-error" class="error" role="alert"></p>
+    <div class="dialog-actions"><button type="button" class="button outline close-dialog">Cancel</button><button id="connect-submit" type="submit" class="button primary">Open repository →</button></div>
+  </form>
+</dialog>
+<dialog id="publish-dialog" class="wide">
+  <form id="publish-form">
+    <div class="dialog-head"><div><h2>Review changes</h2><p id="publish-target"></p></div><button type="button" class="icon-button close-dialog" aria-label="Close">×</button></div>
+    <div id="diff-files" class="diff-files"></div>
+    <label>Commit message<input id="commit-message" required value="Update website content" maxlength="250"></label>
+    <p class="help">Publishing creates one commit on the selected branch. Your existing deployment process makes it live.</p>
+    <p id="publish-error" class="error" role="alert"></p>
+    <div class="dialog-actions"><button type="button" class="button outline close-dialog">Keep editing</button><button id="publish-submit" class="button primary" type="submit">Commit & publish →</button></div>
+  </form>
+</dialog>
+<input type="file" id="draft-file" accept="application/json,.json" hidden>
+<input type="file" id="image-file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/svg+xml,image/x-icon" hidden>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
